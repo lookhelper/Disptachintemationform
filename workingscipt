@@ -1,0 +1,122 @@
+function onSpreadsheetSubmit(e) {
+
+  // 🔒 Manual run protection google script 
+  if (!e || !e.namedValues) return;
+
+  var r = e.namedValues;
+  function v(q) {
+    return r[q] ? String(r[q][0]).trim() : "";
+  }
+
+  var partyEmail = v("Party Email");
+  if (!partyEmail) return;
+
+  var invoiceNo = v("Invoice Number");
+  var subject = "Dispatch Intimation – Invoice No. " + invoiceNo;
+
+  // ✅ Official Logo URL (as provided)
+  var logoUrl = "https://saruaikoh.com/wp-content/uploads/2025/11/saru-logo.png";
+
+  var htmlBody = `
+  <div style="background:#f6f7f9;padding:30px 10px;">
+    <div style="
+      max-width:680px;
+      margin:auto;
+      background:#ffffff;
+      border-radius:8px;
+      padding:32px;
+      font-family:Arial, Helvetica, sans-serif;
+      color:#2c2c2c;
+      box-shadow:0 2px 8px rgba(0,0,0,0.05);
+    ">
+
+      <!-- LOGO -->
+      <div style="text-align:left;margin-bottom:25px;">
+        <img src="${logoUrl}" alt="Saru Aikoh Chemicals"
+             style="max-width:200px;">
+      </div>
+
+      <!-- GREETING -->
+      <p style="font-size:14px;margin:0 0 14px 0;">Dear Sir,</p>
+
+      <p style="font-size:14px;line-height:1.7;margin:0 0 18px 0;">
+        Greetings from <strong>Saru Aikoh Chemicals Pvt. Ltd.</strong><br>
+        Thank you for placing your valued order with us.
+      </p>
+
+      <p style="font-size:14px;line-height:1.7;margin:0 0 22px 0;">
+        We are pleased to inform you that the materials pertaining to your order
+        have been <strong>successfully dispatched</strong>. The dispatch details
+        are provided below for your reference:
+      </p>
+
+      <!-- TABLE -->
+      <table width="100%" cellpadding="0" cellspacing="0"
+        style="border-collapse:collapse;font-size:13.5px;">
+
+        ${row("Consignor","Saru Aikoh Chemicals Pvt. Ltd.")}
+        ${row("Consignee",v("Party Name"))}
+        ${row("Invoice No.",invoiceNo)}
+        ${row("Invoice Date",v("Invoice Date"))}
+        ${row("Dispatch From",v("From"))}
+        ${row("Dispatch To",v("To"))}
+        ${row("Articles",v("Articles"))}
+        ${row("Mode of Dispatch",v("Delivery Mode"))}
+        ${row("Transporter Name",v("Transporter Name"))}
+        ${row("GR / LR / Transport No.",v("GR / LR / Transport No"))}
+        ${row("Transporter Contact",v("Transporter Contact No"))}
+        ${row("ETA",v("ETA"))}
+
+      </table>
+
+      <!-- FOOTER TEXT -->
+      <p style="font-size:13.5px;line-height:1.7;margin:24px 0 10px 0;">
+        Kindly acknowledge receipt of the material via email once it reaches your
+        premises.
+      </p>
+
+      <p style="font-size:13.5px;line-height:1.7;margin:0 0 24px 0;">
+        Should you require any further information or assistance, please feel free
+        to contact us at any time.
+      </p>
+
+      <!-- SIGNATURE -->
+      <div style="border-top:1px solid #e6e6e6;padding-top:18px;">
+        <p style="font-size:13.5px;margin:0;">
+          Warm regards,<br>
+          <strong>Saru Aikoh Chemicals Pvt. Ltd.</strong><br>
+          <span style="color:#666;">www.saruaikoh.com</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+  `;
+
+  // helper for rows
+  function row(label, value) {
+    if (!value) value = "-";
+    return `
+      <tr>
+        <td style="
+          width:38%;
+          padding:10px 8px;
+          border-bottom:1px solid #ededed;
+          color:#555;
+          font-weight:600;">
+          ${label}
+        </td>
+        <td style="
+          padding:10px 8px;
+          border-bottom:1px solid #ededed;
+          color:#222;">
+          ${value}
+        </td>
+      </tr>
+    `;
+  }
+
+  GmailApp.sendEmail(partyEmail, subject, "HTML Email", {
+    htmlBody: htmlBody
+  });
+}
